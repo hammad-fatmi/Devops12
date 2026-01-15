@@ -1,0 +1,40 @@
+# 
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5001:5001"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=root              # ← Changed to "root"
+      - DB_NAME=tracking_system
+      - PORT=5001
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  db:
+    image: mysql:8.0
+    container_name: tracking_system_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tracking_system
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./tracking_systemDB.sql:/docker-entrypoint-initdb.d/init.sql  # ← ADD THIS
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
+  uploads_data:
